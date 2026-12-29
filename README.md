@@ -42,11 +42,23 @@ On December 28, 2026, the Okta System Log recorded a successful `application.lif
 
 OIDC Debugger was the test client; this is not a deployed production Employee Portal. Tenant-wide retirement, inbound federation, provisioning automation and existing-token revocation were not tested. Salesforce tile visibility after cutover does not establish a new Salesforce login test. The exact cause of the HTTP 400 response was not independently established.
 
-## Screenshot evidence
+## Detailed implementation walkthrough
 
 37 screenshots across six phases. Selected evidence is displayed below; expand each phase to browse the full set. Screenshots were redacted and reviewed by the project owner.
 
 ### Phase 1 — Okta baseline
+
+**Objective:** Inventory the source identity environment before migrating application access.
+
+#### Step-by-step implementation
+
+1. Reviewed the Okta group inventory to identify existing access groups.
+2. Identified the pilot group and the Employee Portal application as the migration scope.
+3. Kept Salesforce outside the application cutover scope.
+
+**Result:** Established the source baseline for comparing access in Entra ID.
+
+#### Screenshot evidence
 
 **okta group inventory**
 
@@ -60,6 +72,21 @@ OIDC Debugger was the test client; this is not a deployed production Employee Po
 </details>
 
 ### Phase 2 — Okta OIDC and PKCE
+
+**Objective:** Establish working OIDC authentication and verify access boundaries in Okta.
+
+#### Step-by-step implementation
+
+1. Reviewed the Employee Portal OIDC application assignments.
+2. Configured the OIDC Debugger for authorization code flow with PKCE.
+3. Tested an assigned user and confirmed successful authorization.
+4. Reviewed and corrected pilot group membership.
+5. Tested an unassigned user and confirmed access denial.
+6. Reviewed Okta System Log entries for successful and denied authentication.
+
+**Result:** Confirmed that application access depended on the intended assignments.
+
+#### Screenshot evidence
 
 **oidc pkce authentication success**
 
@@ -84,6 +111,20 @@ OIDC Debugger was the test client; this is not a deployed production Employee Po
 
 ### Phase 3 — Salesforce SAML
 
+**Objective:** Validate a separate SAML application that will remain in Okta.
+
+#### Step-by-step implementation
+
+1. Configured Salesforce SAML single sign-on and reviewed group-based access.
+2. Tested unauthorized access and verified denial.
+3. Investigated a SAML assertion audience mismatch during testing.
+4. Reviewed the service provider audience configuration and retested SSO.
+5. Confirmed successful Salesforce SAML login.
+
+**Result:** Established a working SAML integration before the Employee Portal cutover.
+
+#### Screenshot evidence
+
 **saml assertion audience mismatch**
 
 ![saml assertion audience mismatch](Okta-Entra-Sanitized-Evidence/screenshots/03-salesforce-saml/23-13-saml-assertion-audience-mismatch.png)
@@ -103,6 +144,21 @@ OIDC Debugger was the test client; this is not a deployed production Employee Po
 </details>
 
 ### Phase 4 — Entra migration
+
+**Objective:** Recreate the Employee Portal identity integration and pilot access in Microsoft Entra ID.
+
+#### Step-by-step implementation
+
+1. Reviewed the target Entra group inventory and security groups.
+2. Registered the OIDC application in Entra ID.
+3. Reviewed the corresponding enterprise application access properties.
+4. Assigned the pilot group and verified its members.
+5. Encountered an administrator consent requirement, reviewed the permission request and granted admin consent.
+6. Prepared the target integration for authentication testing.
+
+**Result:** Established the target application and pilot access without retiring the source integration prematurely.
+
+#### Screenshot evidence
 
 **migration entra oidc app registration**
 
@@ -128,6 +184,20 @@ OIDC Debugger was the test client; this is not a deployed production Employee Po
 
 ### Phase 5 — Entra validation
 
+**Objective:** Validate target access before retiring the legacy application.
+
+#### Step-by-step implementation
+
+1. Tested the Entra OIDC integration using OIDC Debugger.
+2. Confirmed successful authorization for pilot users, including Sarah.
+3. Reviewed Entra sign-in logs and authentication details to corroborate successful access.
+4. Tested an unassigned user and confirmed access denial.
+5. Investigated failed sign-in evidence and compared it with successful pilot authentication.
+
+**Result:** Confirmed both positive and negative access tests in the target environment.
+
+#### Screenshot evidence
+
 **entra oidc unauthorized access denied**
 
 ![entra oidc unauthorized access denied](Okta-Entra-Sanitized-Evidence/screenshots/05-entra-validation/28-entra-oidc-unauthorized-access-denied.png)
@@ -150,6 +220,23 @@ OIDC Debugger was the test client; this is not a deployed production Employee Po
 </details>
 
 ### Phase 6 — Legacy application retirement
+
+**Objective:** Retire the legacy Employee Portal integration while preserving unrelated Okta access.
+
+#### Step-by-step implementation
+
+1. Reviewed the pre-cutover Okta group assignment.
+2. Deactivated the legacy Employee Portal application in Okta and verified its inactive status.
+3. During direct authorization testing, identified a placeholder tenant hostname that caused a DNS error; corrected the hostname and retried.
+4. Observed HTTP 400 from the legacy authorization request. The exact rejection reason was not confirmed.
+5. Signed in to the Okta dashboard as Alex and verified that Salesforce remained visible.
+6. Reviewed successful dashboard authentication logs separately from the retired application.
+7. Filtered the Okta System Log for `eventType eq "application.lifecycle.deactivate"`.
+8. Expanded the successful deactivation event and matched its target to the legacy Employee Portal.
+
+**Result:** Verified administrative retirement of the legacy integration without claiming a full Okta tenant shutdown or a fresh Salesforce login after cutover.
+
+#### Screenshot evidence
 
 **legacy app inactive**
 
