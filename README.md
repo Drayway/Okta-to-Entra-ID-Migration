@@ -46,7 +46,7 @@ OIDC Debugger was the test client; this is not a deployed production Employee Po
 
 ## Detailed implementation walkthrough
 
-37 existing screenshots across six phases, ordered by implementation dependency and test sequence rather than filename. Additional recovered screenshots are not yet integrated. Exact capture chronology is not independently verified.
+45 screenshots across six phases, ordered by implementation dependency and test sequence rather than filename. Exact capture chronology is not independently verified. Additional evidence has been integrated; a complete independent privacy audit is not claimed.
 
 ### Phase 1 — Okta baseline
 
@@ -65,7 +65,15 @@ The source directory began with one administrator. Five test identities were add
 
 #### Evidence in implementation order
 
-**1. Okta group inventory**
+**1. Initial Okta administrator console**
+
+![Initial Okta administrator console](Okta-Entra-Sanitized-Evidence/screenshots/01-okta-admin-console.png)
+
+**2. Five test identities added**
+
+![Five test identities added](Okta-Entra-Sanitized-Evidence/screenshots/02-okta-user-inventory.png)
+
+**3. Okta group inventory**
 
 ![okta group inventory](Okta-Entra-Sanitized-Evidence/screenshots/01-okta-baseline/12-03-okta-group-inventory.png)
 
@@ -89,31 +97,35 @@ The Employee Portal integration used authorization code flow with PKCE and the O
 
 #### Evidence in implementation order
 
-**1. Oidc application assignments**
+**1. Create the SPA integration**
+
+![Create the SPA integration](Okta-Entra-Sanitized-Evidence/screenshots/01-spa-creation.png)
+
+**2. Oidc application assignments**
 
 ![oidc application assignments](Okta-Entra-Sanitized-Evidence/screenshots/02-okta-oidc/13-04-oidc-application-assignments.png)
 
-**2. Oidc authentication success**
+**3. Oidc authentication success**
 
 ![oidc authentication success](Okta-Entra-Sanitized-Evidence/screenshots/02-okta-oidc/14-05-oidc-authentication-success.png)
 
-**3. Corrected pilot group membership**
+**4. Corrected pilot group membership**
 
 ![corrected pilot group membership](Okta-Entra-Sanitized-Evidence/screenshots/02-okta-oidc/17-09-corrected-pilot-group-membership.png)
 
-**4. Oidc pkce authentication success**
+**5. Oidc pkce authentication success**
 
 ![oidc pkce authentication success](Okta-Entra-Sanitized-Evidence/screenshots/02-okta-oidc/40-oidc-pkce-authentication-success.png)
 
-**5. Oidc successful authentication system logs**
+**6. Oidc successful authentication system logs**
 
 ![oidc successful authentication system logs](Okta-Entra-Sanitized-Evidence/screenshots/02-okta-oidc/41-oidc-successful-authentication-system-logs.png)
 
-**6. Oidc unauthorized access denied**
+**7. Oidc unauthorized access denied**
 
 ![oidc unauthorized access denied](Okta-Entra-Sanitized-Evidence/screenshots/02-okta-oidc/42-oidc-unauthorized-access-denied.png)
 
-**7. Oidc unauthorized access system logs**
+**8. Oidc unauthorized access system logs**
 
 ![oidc unauthorized access system logs](Okta-Entra-Sanitized-Evidence/screenshots/02-okta-oidc/43-oidc-unauthorized-access-system-logs.png)
 
@@ -149,21 +161,41 @@ Salesforce Login History independently recorded Alex's successful SAML IdP-initi
 
 #### Evidence in implementation order
 
-**1. Unauthorized salesforce access denied**
+**1. Select SAML integration**
+
+![Select SAML integration](Okta-Entra-Sanitized-Evidence/screenshots/05-saml-method-selection.png)
+
+**2. Authorize metadata endpoint**
+
+![Authorize metadata endpoint](Okta-Entra-Sanitized-Evidence/screenshots/06-remote-site-remediation.png)
+
+**3. Establish Salesforce SAML trust**
+
+![Establish Salesforce SAML trust](Okta-Entra-Sanitized-Evidence/screenshots/07-salesforce-saml-trust-configuration.png)
+
+**4. Verify Jordan is active before testing entitlement**
+
+![Verify Jordan is active before testing entitlement](Okta-Entra-Sanitized-Evidence/screenshots/03-okta-jordan-active.png)
+
+**5. Unauthorized salesforce access denied**
 
 ![unauthorized salesforce access denied](Okta-Entra-Sanitized-Evidence/screenshots/03-salesforce-saml/19-10-unauthorized-salesforce-access-denied.png)
 
-**2. Verified group based access**
+**6. Verified group based access**
 
 ![verified group based access](Okta-Entra-Sanitized-Evidence/screenshots/03-salesforce-saml/20-10-verified-group-based-access.png)
 
-**3. Saml assertion audience mismatch**
+**7. Saml assertion audience mismatch**
 
 ![saml assertion audience mismatch](Okta-Entra-Sanitized-Evidence/screenshots/03-salesforce-saml/23-13-saml-assertion-audience-mismatch.png)
 
-**4. Successful salesforce saml login**
+**8. Successful salesforce saml login**
 
 ![successful salesforce saml login](Okta-Entra-Sanitized-Evidence/screenshots/03-salesforce-saml/24-14-successful-salesforce-saml-login.png)
+
+**9. Confirm successful IdP-initiated SAML login in Salesforce audit history**
+
+![Confirm successful IdP-initiated SAML login in Salesforce audit history](Okta-Entra-Sanitized-Evidence/screenshots/15-salesforce-saml-login-audit.png)
 
 
 ### Phase 4 — Entra migration
