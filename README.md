@@ -46,7 +46,7 @@ OIDC Debugger was the test client; this is not a deployed production Employee Po
 
 ## Detailed implementation walkthrough
 
-37 screenshots across six phases. All screenshots are embedded directly within their respective phases. Screenshots were redacted and reviewed by the project owner.
+37 existing screenshots across six phases, ordered by implementation dependency and test sequence rather than filename. Additional recovered screenshots are not yet integrated. Exact capture chronology is not independently verified.
 
 ### Phase 1 — Okta baseline
 
@@ -56,18 +56,18 @@ The source directory began with one administrator. Five test identities were add
 
 #### Step-by-step implementation
 
-1. Reviewed the Okta group inventory to identify existing access groups.
-2. Identified the pilot group and the Employee Portal application as the migration scope.
-3. Kept Salesforce outside the application cutover scope.
+1. Opened the initial Okta administrator console with one account.
+2. Created five test identities and reviewed their activation states.
+3. Created and inventoried security groups.
+4. Established the intended pilot cohort and application access scope.
 
 **Result:** Established the source baseline for comparing access in Entra ID.
 
-#### Screenshot evidence
+#### Evidence in implementation order
 
-**Okta group inventory**
+**1. Okta group inventory**
 
 ![okta group inventory](Okta-Entra-Sanitized-Evidence/screenshots/01-okta-baseline/12-03-okta-group-inventory.png)
-
 
 
 ### Phase 2 — Okta OIDC and PKCE
@@ -87,36 +87,35 @@ The Employee Portal integration used authorization code flow with PKCE and the O
 
 **Result:** Confirmed that application access depended on the intended assignments.
 
-#### Screenshot evidence
+#### Evidence in implementation order
 
-**Oidc application assignments**
+**1. Oidc application assignments**
 
 ![oidc application assignments](Okta-Entra-Sanitized-Evidence/screenshots/02-okta-oidc/13-04-oidc-application-assignments.png)
 
-**Oidc authentication success**
+**2. Oidc authentication success**
 
 ![oidc authentication success](Okta-Entra-Sanitized-Evidence/screenshots/02-okta-oidc/14-05-oidc-authentication-success.png)
 
-**Corrected pilot group membership**
+**3. Corrected pilot group membership**
 
 ![corrected pilot group membership](Okta-Entra-Sanitized-Evidence/screenshots/02-okta-oidc/17-09-corrected-pilot-group-membership.png)
 
-**Oidc pkce authentication success**
+**4. Oidc pkce authentication success**
 
 ![oidc pkce authentication success](Okta-Entra-Sanitized-Evidence/screenshots/02-okta-oidc/40-oidc-pkce-authentication-success.png)
 
-**Oidc successful authentication system logs**
+**5. Oidc successful authentication system logs**
 
 ![oidc successful authentication system logs](Okta-Entra-Sanitized-Evidence/screenshots/02-okta-oidc/41-oidc-successful-authentication-system-logs.png)
 
-**Oidc unauthorized access denied**
+**6. Oidc unauthorized access denied**
 
 ![oidc unauthorized access denied](Okta-Entra-Sanitized-Evidence/screenshots/02-okta-oidc/42-oidc-unauthorized-access-denied.png)
 
-**Oidc unauthorized access system logs**
+**7. Oidc unauthorized access system logs**
 
 ![oidc unauthorized access system logs](Okta-Entra-Sanitized-Evidence/screenshots/02-okta-oidc/43-oidc-unauthorized-access-system-logs.png)
-
 
 
 ### Phase 3 — Salesforce SAML
@@ -148,24 +147,23 @@ Salesforce Login History independently recorded Alex's successful SAML IdP-initi
 
 **Result:** Established a working SAML integration before the Employee Portal cutover.
 
-#### Screenshot evidence
+#### Evidence in implementation order
 
-**Unauthorized salesforce access denied**
+**1. Unauthorized salesforce access denied**
 
 ![unauthorized salesforce access denied](Okta-Entra-Sanitized-Evidence/screenshots/03-salesforce-saml/19-10-unauthorized-salesforce-access-denied.png)
 
-**Verified group based access**
+**2. Verified group based access**
 
 ![verified group based access](Okta-Entra-Sanitized-Evidence/screenshots/03-salesforce-saml/20-10-verified-group-based-access.png)
 
-**Saml assertion audience mismatch**
+**3. Saml assertion audience mismatch**
 
 ![saml assertion audience mismatch](Okta-Entra-Sanitized-Evidence/screenshots/03-salesforce-saml/23-13-saml-assertion-audience-mismatch.png)
 
-**Successful salesforce saml login**
+**4. Successful salesforce saml login**
 
 ![successful salesforce saml login](Okta-Entra-Sanitized-Evidence/screenshots/03-salesforce-saml/24-14-successful-salesforce-saml-login.png)
-
 
 
 ### Phase 4 — Entra migration
@@ -185,40 +183,39 @@ Registered the target OIDC integration with a single-page application callback m
 
 **Result:** Established the target application and pilot access without retiring the source integration prematurely.
 
-#### Screenshot evidence
+#### Evidence in implementation order
 
-**Migration target entra group inventory**
+**1. Migration target entra group inventory**
 
 ![migration target entra group inventory](Okta-Entra-Sanitized-Evidence/screenshots/04-entra-migration/08-migration-target-entra-group-inventory.png)
 
-**Entra admin consent granted**
-
-![entra admin consent granted](Okta-Entra-Sanitized-Evidence/screenshots/04-entra-migration/26-entra-admin-consent-granted.png)
-
-**Migration entra admin consent required**
-
-![migration entra admin consent required](Okta-Entra-Sanitized-Evidence/screenshots/04-entra-migration/34-migration-entra-admin-consent-required.png)
-
-**Migration entra application access properties**
-
-![migration entra application access properties](Okta-Entra-Sanitized-Evidence/screenshots/04-entra-migration/35-migration-entra-application-access-properties.png)
-
-**Migration entra oidc app registration**
-
-![migration entra oidc app registration](Okta-Entra-Sanitized-Evidence/screenshots/04-entra-migration/36-migration-entra-oidc-app-registration.png)
-
-**Migration entra pilot group assignment**
-
-![migration entra pilot group assignment](Okta-Entra-Sanitized-Evidence/screenshots/04-entra-migration/37-migration-entra-pilot-group-assignment.png)
-
-**Migration entra pilot group members**
-
-![migration entra pilot group members](Okta-Entra-Sanitized-Evidence/screenshots/04-entra-migration/38-migration-entra-pilot-group-members.png)
-
-**Migration entra security groups**
+**2. Migration entra security groups**
 
 ![migration entra security groups](Okta-Entra-Sanitized-Evidence/screenshots/04-entra-migration/39-migration-entra-security-groups.png)
 
+**3. Migration entra oidc app registration**
+
+![migration entra oidc app registration](Okta-Entra-Sanitized-Evidence/screenshots/04-entra-migration/36-migration-entra-oidc-app-registration.png)
+
+**4. Migration entra application access properties**
+
+![migration entra application access properties](Okta-Entra-Sanitized-Evidence/screenshots/04-entra-migration/35-migration-entra-application-access-properties.png)
+
+**5. Migration entra pilot group members**
+
+![migration entra pilot group members](Okta-Entra-Sanitized-Evidence/screenshots/04-entra-migration/38-migration-entra-pilot-group-members.png)
+
+**6. Migration entra pilot group assignment**
+
+![migration entra pilot group assignment](Okta-Entra-Sanitized-Evidence/screenshots/04-entra-migration/37-migration-entra-pilot-group-assignment.png)
+
+**7. Migration entra admin consent required**
+
+![migration entra admin consent required](Okta-Entra-Sanitized-Evidence/screenshots/04-entra-migration/34-migration-entra-admin-consent-required.png)
+
+**8. Entra admin consent granted**
+
+![entra admin consent granted](Okta-Entra-Sanitized-Evidence/screenshots/04-entra-migration/26-entra-admin-consent-granted.png)
 
 
 ### Phase 5 — Entra validation
@@ -237,36 +234,35 @@ The validation matrix deliberately included both authorized and unauthorized ide
 
 **Result:** Confirmed both positive and negative access tests in the target environment.
 
-#### Screenshot evidence
+#### Evidence in implementation order
 
-**Entra oidc authentication success**
+**1. Entra oidc authentication success**
 
 ![entra oidc authentication success](Okta-Entra-Sanitized-Evidence/screenshots/05-entra-validation/02-entra-oidc-authentication-success.png)
 
-**Entra pilot sarah authentication details**
-
-![entra pilot sarah authentication details](Okta-Entra-Sanitized-Evidence/screenshots/05-entra-validation/05-entra-pilot-sarah-authentication-details.png)
-
-**Entra authentication details success**
+**2. Entra authentication details success**
 
 ![entra authentication details success](Okta-Entra-Sanitized-Evidence/screenshots/05-entra-validation/27-entra-authentication-details-success.png)
 
-**Entra oidc unauthorized access denied**
+**3. Entra oidc unauthorized access denied**
 
 ![entra oidc unauthorized access denied](Okta-Entra-Sanitized-Evidence/screenshots/05-entra-validation/28-entra-oidc-unauthorized-access-denied.png)
 
-**Entra pilot sarah oidc success**
-
-![entra pilot sarah oidc success](Okta-Entra-Sanitized-Evidence/screenshots/05-entra-validation/29-entra-pilot-sarah-oidc-success.png)
-
-**Entra pilot sarah sign in success**
-
-![entra pilot sarah sign in success](Okta-Entra-Sanitized-Evidence/screenshots/05-entra-validation/30-entra-pilot-sarah-sign-in-success.png)
-
-**Entra sign in failure investigation**
+**4. Entra sign in failure investigation**
 
 ![entra sign in failure investigation](Okta-Entra-Sanitized-Evidence/screenshots/05-entra-validation/32-entra-sign-in-failure-investigation.png)
 
+**5. Entra pilot sarah oidc success**
+
+![entra pilot sarah oidc success](Okta-Entra-Sanitized-Evidence/screenshots/05-entra-validation/29-entra-pilot-sarah-oidc-success.png)
+
+**6. Entra pilot sarah sign in success**
+
+![entra pilot sarah sign in success](Okta-Entra-Sanitized-Evidence/screenshots/05-entra-validation/30-entra-pilot-sarah-sign-in-success.png)
+
+**7. Entra pilot sarah authentication details**
+
+![entra pilot sarah authentication details](Okta-Entra-Sanitized-Evidence/screenshots/05-entra-validation/05-entra-pilot-sarah-authentication-details.png)
 
 
 ### Phase 6 — Legacy application retirement
@@ -288,48 +284,47 @@ The cutover decision depended on successful target pilot tests and negative acce
 
 **Result:** Verified administrative retirement of the legacy integration without claiming a full Okta tenant shutdown or a fresh Salesforce login after cutover.
 
-#### Screenshot evidence
+#### Evidence in implementation order
 
-**Oidc placeholder configuration**
-
-![oidc placeholder configuration](Okta-Entra-Sanitized-Evidence/screenshots/06-cutover/01-oidc-placeholder-configuration.png)
-
-**Placeholder dns error**
-
-![placeholder dns error](Okta-Entra-Sanitized-Evidence/screenshots/06-cutover/02-placeholder-dns-error.png)
-
-**Legacy app inactive**
-
-![legacy app inactive](Okta-Entra-Sanitized-Evidence/screenshots/06-cutover/04-legacy-app-inactive.png)
-
-**Alex dashboard**
-
-![alex dashboard](Okta-Entra-Sanitized-Evidence/screenshots/06-cutover/05-alex-dashboard.png)
-
-**Legacy oidc http 400**
-
-![legacy oidc http 400](Okta-Entra-Sanitized-Evidence/screenshots/06-cutover/06-legacy-oidc-http-400.png)
-
-**Dashboard success logs**
-
-![dashboard success logs](Okta-Entra-Sanitized-Evidence/screenshots/06-cutover/08-dashboard-success-logs.png)
-
-**Deactivation audit summary**
-
-![deactivation audit summary](Okta-Entra-Sanitized-Evidence/screenshots/06-cutover/10-deactivation-audit-summary.png)
-
-**Deactivation event details**
-
-![deactivation event details](Okta-Entra-Sanitized-Evidence/screenshots/06-cutover/12-deactivation-event-details.png)
-
-**Deactivation target verification**
-
-![deactivation target verification](Okta-Entra-Sanitized-Evidence/screenshots/06-cutover/14-deactivation-target-verification.png)
-
-**Okta pre cutover group assignment**
+**1. Okta pre cutover group assignment**
 
 ![okta pre cutover group assignment](Okta-Entra-Sanitized-Evidence/screenshots/06-cutover/44-okta-pre-cutover-group-assignment.png)
 
+**2. Legacy app inactive**
+
+![legacy app inactive](Okta-Entra-Sanitized-Evidence/screenshots/06-cutover/04-legacy-app-inactive.png)
+
+**3. Oidc placeholder configuration**
+
+![oidc placeholder configuration](Okta-Entra-Sanitized-Evidence/screenshots/06-cutover/01-oidc-placeholder-configuration.png)
+
+**4. Placeholder dns error**
+
+![placeholder dns error](Okta-Entra-Sanitized-Evidence/screenshots/06-cutover/02-placeholder-dns-error.png)
+
+**5. Legacy oidc http 400**
+
+![legacy oidc http 400](Okta-Entra-Sanitized-Evidence/screenshots/06-cutover/06-legacy-oidc-http-400.png)
+
+**6. Alex dashboard**
+
+![alex dashboard](Okta-Entra-Sanitized-Evidence/screenshots/06-cutover/05-alex-dashboard.png)
+
+**7. Dashboard success logs**
+
+![dashboard success logs](Okta-Entra-Sanitized-Evidence/screenshots/06-cutover/08-dashboard-success-logs.png)
+
+**8. Deactivation audit summary**
+
+![deactivation audit summary](Okta-Entra-Sanitized-Evidence/screenshots/06-cutover/10-deactivation-audit-summary.png)
+
+**9. Deactivation event details**
+
+![deactivation event details](Okta-Entra-Sanitized-Evidence/screenshots/06-cutover/12-deactivation-event-details.png)
+
+**10. Deactivation target verification**
+
+![deactivation target verification](Okta-Entra-Sanitized-Evidence/screenshots/06-cutover/14-deactivation-target-verification.png)
 
 
 ## Engineering lessons
