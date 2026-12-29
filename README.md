@@ -46,7 +46,7 @@ OIDC Debugger was the test client; this is not a deployed production Employee Po
 
 ## Detailed implementation walkthrough
 
-45 screenshots across six phases, ordered by implementation dependency and test sequence rather than filename. Exact capture chronology is not independently verified. Additional evidence has been integrated; a complete independent privacy audit is not claimed.
+46 screenshots across six phases, ordered by implementation dependency and test sequence rather than filename. Exact capture chronology is not independently verified. Additional evidence has been integrated; a complete independent privacy audit is not claimed.
 
 ### Phase 1 — Okta baseline
 
@@ -322,39 +322,43 @@ The cutover decision depended on successful target pilot tests and negative acce
 
 ![okta pre cutover group assignment](Okta-Entra-Sanitized-Evidence/screenshots/06-cutover/44-okta-pre-cutover-group-assignment.png)
 
-**2. Legacy app inactive**
+**2. Deactivate Drayway Employee Portal — confirmation dialog**
+
+![Legacy application deactivation confirmation](Okta-Entra-Sanitized-Evidence/screenshots/03-legacy-app-deactivation-confirmation.png)
+
+**3. Legacy app inactive**
 
 ![legacy app inactive](Okta-Entra-Sanitized-Evidence/screenshots/06-cutover/04-legacy-app-inactive.png)
 
-**3. Oidc placeholder configuration**
+**4. Oidc placeholder configuration**
 
 ![oidc placeholder configuration](Okta-Entra-Sanitized-Evidence/screenshots/06-cutover/01-oidc-placeholder-configuration.png)
 
-**4. Placeholder dns error**
+**5. Placeholder dns error**
 
 ![placeholder dns error](Okta-Entra-Sanitized-Evidence/screenshots/06-cutover/02-placeholder-dns-error.png)
 
-**5. Legacy oidc http 400**
+**6. Legacy oidc http 400**
 
 ![legacy oidc http 400](Okta-Entra-Sanitized-Evidence/screenshots/06-cutover/06-legacy-oidc-http-400.png)
 
-**6. Alex dashboard**
+**7. Alex dashboard**
 
 ![alex dashboard](Okta-Entra-Sanitized-Evidence/screenshots/06-cutover/05-alex-dashboard.png)
 
-**7. Dashboard success logs**
+**8. Dashboard success logs**
 
 ![dashboard success logs](Okta-Entra-Sanitized-Evidence/screenshots/06-cutover/08-dashboard-success-logs.png)
 
-**8. Deactivation audit summary**
+**9. Deactivation audit summary**
 
 ![deactivation audit summary](Okta-Entra-Sanitized-Evidence/screenshots/06-cutover/10-deactivation-audit-summary.png)
 
-**9. Deactivation event details**
+**10. Deactivation event details**
 
 ![deactivation event details](Okta-Entra-Sanitized-Evidence/screenshots/06-cutover/12-deactivation-event-details.png)
 
-**10. Deactivation target verification**
+**11. Deactivation target verification**
 
 ![deactivation target verification](Okta-Entra-Sanitized-Evidence/screenshots/06-cutover/14-deactivation-target-verification.png)
 
