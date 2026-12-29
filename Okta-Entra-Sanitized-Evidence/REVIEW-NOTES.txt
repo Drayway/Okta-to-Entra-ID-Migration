@@ -1,0 +1,1 @@
+Sanitized evidence excerpts. Black rectangles are permanent pixel masks. Some images are cropped to avoid exposing sensitive fields. Original archives are not included. Review before public release.
