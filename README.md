@@ -1,6 +1,8 @@
 # Okta to Microsoft Entra ID — Identity Migration Lab
 
-A personal IAM lab demonstrating phased application migration in a simulated enterprise environment.
+An end-to-end personal IAM engineering case study: build a source identity environment, establish SAML and OIDC integrations, troubleshoot federation and access entitlement failures, migrate an OIDC integration to Microsoft Entra ID, and retire the legacy application only after validating target access.
+
+**Business scenario:** Drayway is a simulated organization adopting Entra ID in phases. The Employee Portal is the pilot migration; Salesforce remains federated with Okta to preserve coexistence. The project uses synthetic test identities and an OIDC test client rather than a production application.
 
 ## Objective and architecture
 
@@ -50,6 +52,8 @@ OIDC Debugger was the test client; this is not a deployed production Employee Po
 
 **Objective:** Inventory the source identity environment before migrating application access.
 
+The source directory began with one administrator. Five test identities were added (Alex, Sarah, Jordan, Emily and Daniel), bringing the inventory to six accounts. Account activation and application entitlement were treated separately: an active account does not automatically receive access to an application. Alex and Sarah formed the intended pilot cohort; Jordan served as an unassigned negative-test identity.
+
 #### Step-by-step implementation
 
 1. Reviewed the Okta group inventory to identify existing access groups.
@@ -69,6 +73,8 @@ OIDC Debugger was the test client; this is not a deployed production Employee Po
 ### Phase 2 — Okta OIDC and PKCE
 
 **Objective:** Establish working OIDC authentication and verify access boundaries in Okta.
+
+The Employee Portal integration used authorization code flow with PKCE and the OIDC Debugger callback `https://oidcdebugger.com/debug`. The requested identity scopes were `openid profile email`. The baseline established both successful authorization and denial for an unassigned user before recreating the integration in Entra. PKCE binds the authorization code exchange to the initiating client; it is not a replacement for application assignment.
 
 #### Step-by-step implementation
 
@@ -117,6 +123,21 @@ OIDC Debugger was the test client; this is not a deployed production Employee Po
 
 **Objective:** Validate a separate SAML application that will remain in Okta.
 
+Salesforce Developer Edition was configured as a service provider and Okta as the identity provider. A Standard User pilot account for Alex was created with a Federation ID corresponding to his Okta identity. The Salesforce catalog integration in Okta supplied IdP metadata, including issuer, SSO endpoint and signing certificate.
+
+**Trust configuration:** SAML 2.0; imported IdP certificate; self-signed request signing certificate; RSA-SHA256 request signature method; Federation ID in the assertion Subject; HTTP Redirect for SP-initiated requests. Assertion encryption, single logout and just-in-time provisioning were not enabled in the lab.
+
+**Troubleshooting and remediation:**
+
+| Finding | Investigation and remediation | Validation |
+|---|---|---|
+| Metadata import rejected | Authorized the Okta HTTPS endpoint in Salesforce Remote Site Settings while retaining protocol security | Metadata imported successfully |
+| Incorrect pilot entitlement | Removed Emily from the pilot group and added Sarah | Inherited application assignments reflected the intended cohort |
+| SAML audience mismatch | Used Salesforce SAML Assertion Validator; corrected the Okta Salesforce Custom Domain configuration to align with the Salesforce Entity ID | Alex successfully launched Salesforce via IdP-initiated SSO |
+| Unassigned user attempted access | Tested Jordan separately and reviewed the Okta unauthorized application access event | Access denied |
+
+Salesforce Login History independently recorded Alex's successful SAML IdP-initiated SSO. This validates federation at the service provider, not just visibility of an application tile.
+
 #### Step-by-step implementation
 
 1. Configured Salesforce SAML single sign-on and reviewed group-based access.
@@ -150,6 +171,8 @@ OIDC Debugger was the test client; this is not a deployed production Employee Po
 ### Phase 4 — Entra migration
 
 **Objective:** Recreate the Employee Portal identity integration and pilot access in Microsoft Entra ID.
+
+Registered the target OIDC integration with a single-page application callback matching the existing debugger. Enabled **Assignment required** on the enterprise application and mapped the pilot cohort to the target access group. Reviewed the administrator approval prompt and granted consent for Microsoft Graph delegated `User.Read` as documented in the lab. Consent and application assignment are separate controls; consent did not remove the assignment requirement.
 
 #### Step-by-step implementation
 
@@ -202,6 +225,8 @@ OIDC Debugger was the test client; this is not a deployed production Employee Po
 
 **Objective:** Validate target access before retiring the legacy application.
 
+The validation matrix deliberately included both authorized and unauthorized identities. Alex and Sarah were positive tests; Jordan was the negative test. Successful authorization and sign-in details were compared with the unassigned-user failure. This provided evidence of target access enforcement before source retirement.
+
 #### Step-by-step implementation
 
 1. Tested the Entra OIDC integration using OIDC Debugger.
@@ -247,6 +272,8 @@ OIDC Debugger was the test client; this is not a deployed production Employee Po
 ### Phase 6 — Legacy application retirement
 
 **Objective:** Retire the legacy Employee Portal integration while preserving unrelated Okta access.
+
+The cutover decision depended on successful target pilot tests and negative access validation. The rollback approach was to retain the source configuration until validation and, if necessary, reactivate the legacy integration and restore its intended assignments. Rollback execution was not tested. Salesforce was explicitly excluded from retirement.
 
 #### Step-by-step implementation
 
@@ -304,6 +331,19 @@ OIDC Debugger was the test client; this is not a deployed production Employee Po
 ![okta pre cutover group assignment](Okta-Entra-Sanitized-Evidence/screenshots/06-cutover/44-okta-pre-cutover-group-assignment.png)
 
 
+
+## Engineering lessons
+
+- Establish a working source baseline before changing identity providers.
+- Validate federation trust at the service provider, not solely at the identity provider dashboard.
+- Treat identity activation, application entitlement and OAuth consent as distinct controls.
+- Test both successful and denied access and correlate results with audit records.
+- Retire only the integration in scope; preserve unrelated applications during coexistence.
+
+## Technical references
+
+- [Okta: Salesforce SAML audience mismatch](https://support.okta.com/help/s/article/Salesforce-error-The-audience-in-the-assertion-did-not-match-the-allowed-audiences)
+- [Salesforce: SAML login errors and assertion validation](https://help.salesforce.com/s/articleView?id=sf.sso_saml_validation_errors.htm&language=en_US&type=5)
 
 ## Skills demonstrated
 
