@@ -4,6 +4,20 @@ An end-to-end personal IAM engineering case study: build a source identity envir
 
 **Business scenario:** Drayway is a simulated organization adopting Entra ID in phases. The Employee Portal is the pilot migration; Salesforce remains federated with Okta to preserve coexistence. The project uses synthetic test identities and an OIDC test client rather than a production application.
 
+## Project at a glance
+
+| Area | Implementation |
+|---|---|
+| Source identity provider | Okta |
+| Target identity provider | Microsoft Entra ID |
+| Pilot application | Drayway Employee Portal (OIDC test integration) |
+| Application retained in Okta | Salesforce (SAML SSO) |
+| Authorized pilot users | Alex Carter and Sarah Mitchell |
+| Negative-test user | Jordan Davis |
+| Outcome | Target pilot access validated; legacy Employee Portal integration deactivated and audited |
+
+**Why this matters:** A phased identity migration reduces the risk of disrupting unrelated applications. The lab demonstrates how to establish a working source baseline, recreate application access in the target identity provider, test access boundaries, and retire only the integration in scope.
+
 ## Objective and architecture
 
 Migrate the Drayway Employee Portal OIDC integration to Entra ID while retaining the Salesforce SAML integration in Okta. Both identity providers coexist.
@@ -17,13 +31,16 @@ flowchart LR
  O -. Retired .-> L[Legacy Employee Portal]
 ```
 
-## Implementation
+## Implementation roadmap
 
-1. **Okta baseline:** Inventory groups, configure pilot access, and test OIDC authorization code flow with PKCE and unassigned-user denial.
-2. **Salesforce SAML:** Configure and test SAML SSO and unauthorized access. Salesforce remains in Okta.
-3. **Entra migration:** Configure the application registration and enterprise application, review consent requirements, and assign the pilot group.
-4. **Target validation:** Test authorized and unassigned users using OIDC Debugger and review Entra sign-in details.
-5. **Cutover:** Deactivate the legacy Okta integration and verify the dashboard and administrative audit evidence.
+1. [Okta baseline](#phase-1--okta-baseline) — Create identities and establish group-based access.
+2. [Okta OIDC and PKCE](#phase-2--okta-oidc-and-pkce) — Configure and validate the source portal integration.
+3. [Salesforce SAML](#phase-3--salesforce-saml) — Establish federation, troubleshoot failures and validate access.
+4. [Entra migration](#phase-4--entra-migration) — Recreate the OIDC integration, assignments and consent.
+5. [Entra validation](#phase-5--entra-validation) — Test pilot access and unassigned-user denial.
+6. [Legacy application retirement](#phase-6--legacy-application-retirement) — Deactivate the source integration and verify audit evidence.
+
+**Terminology:** IAM = identity and access management; IdP = identity provider; SSO = single sign-on; SAML = Security Assertion Markup Language; OIDC = OpenID Connect; PKCE = Proof Key for Code Exchange; SPA = single-page application.
 
 ## Validation results
 
@@ -42,11 +59,11 @@ On December 28, 2026, the Okta System Log recorded a successful `application.lif
 
 ## Scope and limitations
 
-OIDC Debugger was the test client; this is not a deployed production Employee Portal. Tenant-wide retirement, inbound federation, provisioning automation and existing-token revocation were not tested. Salesforce tile visibility after cutover does not establish a new Salesforce login test. The exact cause of the HTTP 400 response was not independently established.
+OIDC Debugger was the test client; this is not a deployed production Employee Portal. Tenant-wide retirement, inbound federation, provisioning automation and existing-token revocation were not tested. Successful authorization responses are documented; independent token redemption and production application sessions are not established. Salesforce tile visibility after cutover does not establish a new Salesforce login test. The exact cause of the HTTP 400 response was not independently established.
 
 ## Detailed implementation walkthrough
 
-46 screenshots across six phases, ordered by implementation dependency and test sequence rather than filename. Exact capture chronology is not independently verified. Additional evidence has been integrated; a complete independent privacy audit is not claimed.
+The walkthrough contains 46 screenshots organized by implementation dependency and test sequence. It documents the configuration, observed outcomes and security significance of each stage.
 
 ### Phase 1 — Okta baseline
 
@@ -88,7 +105,7 @@ Organized identities into groups so application entitlement could be managed col
 
 **Objective:** Establish working OIDC authentication and verify access boundaries in Okta.
 
-The Employee Portal integration used authorization code flow with PKCE and the OIDC Debugger callback `https://oidcdebugger.com/debug`. The requested identity scopes were `openid profile email`. The baseline established both successful authorization and denial for an unassigned user before recreating the integration in Entra. PKCE binds the authorization code exchange to the initiating client; it is not a replacement for application assignment.
+The Employee Portal integration used authorization code flow with PKCE and the OIDC Debugger callback `https://oidcdebugger.com/debug`. The requested identity scopes were `openid profile email`. The baseline established both successful authorization and denial for an unassigned user before recreating the integration in Entra. PKCE binds authorization code redemption to possession of the original code verifier; it is not a replacement for application assignment.
 
 #### Step-by-step implementation
 
@@ -109,13 +126,13 @@ Created the Employee Portal integration using the single-page application model.
 
 ![Create the SPA integration](Okta-Entra-Sanitized-Evidence/screenshots/01-spa-creation.png)
 
-**2. Oidc application assignments**
+**2. OIDC application assignments**
 
 Reviewed application assignments to determine which identities were entitled to launch the portal. Authentication alone does not grant access to an assigned application.
 
 ![oidc application assignments](Okta-Entra-Sanitized-Evidence/screenshots/02-okta-oidc/13-04-oidc-application-assignments.png)
 
-**3. Oidc authentication success**
+**3. OIDC authentication success**
 
 Performed an initial positive authentication test to establish that the source OIDC integration could complete authorization before migration.
 
@@ -127,25 +144,25 @@ Corrected the pilot membership to reflect the intended Alex and Sarah cohort. Th
 
 ![corrected pilot group membership](Okta-Entra-Sanitized-Evidence/screenshots/02-okta-oidc/17-09-corrected-pilot-group-membership.png)
 
-**5. Oidc pkce authentication success**
+**5. OIDC PKCE authentication success**
 
-Validated authorization code flow with PKCE using the OIDC test client. The successful result establishes a working source integration for comparison with Entra ID.
+Tested the OIDC authorization request configured for PKCE using the test client. The successful authorization response establishes a source baseline; token redemption was not independently verified.
 
 ![oidc pkce authentication success](Okta-Entra-Sanitized-Evidence/screenshots/02-okta-oidc/40-oidc-pkce-authentication-success.png)
 
-**6. Oidc successful authentication system logs**
+**6. OIDC successful authentication system logs**
 
 Reviewed Okta System Log evidence to corroborate the successful authentication test rather than relying solely on the client response.
 
 ![oidc successful authentication system logs](Okta-Entra-Sanitized-Evidence/screenshots/02-okta-oidc/41-oidc-successful-authentication-system-logs.png)
 
-**7. Oidc unauthorized access denied**
+**7. OIDC unauthorized access denied**
 
 Tested an identity without the required assignment. The denied request demonstrates that the application access boundary is enforced.
 
 ![oidc unauthorized access denied](Okta-Entra-Sanitized-Evidence/screenshots/02-okta-oidc/42-oidc-unauthorized-access-denied.png)
 
-**8. Oidc unauthorized access system logs**
+**8. OIDC unauthorized access system logs**
 
 Correlated the denied request with Okta audit evidence. This helps distinguish an entitlement failure from an identity-provider outage or protocol configuration error.
 
@@ -207,25 +224,25 @@ Verified that Jordan's directory account was active before using him as a negati
 
 ![Verify Jordan is active before testing entitlement](Okta-Entra-Sanitized-Evidence/screenshots/03-okta-jordan-active.png)
 
-**5. Unauthorized salesforce access denied**
+**5. Unauthorized Salesforce access denied**
 
 Attempted Salesforce access as an unassigned identity and observed denial. This demonstrates that a valid Okta account is not sufficient to access Salesforce.
 
 ![unauthorized salesforce access denied](Okta-Entra-Sanitized-Evidence/screenshots/03-salesforce-saml/19-10-unauthorized-salesforce-access-denied.png)
 
-**6. Verified group based access**
+**6. Verified group-based access**
 
 Reviewed inherited group-based assignments to verify the intended pilot cohort. This provides an entitlement baseline for the subsequent federation tests.
 
 ![verified group based access](Okta-Entra-Sanitized-Evidence/screenshots/03-salesforce-saml/20-10-verified-group-based-access.png)
 
-**7. Saml assertion audience mismatch**
+**7. SAML assertion audience mismatch**
 
 Investigated a failed SAML assertion using the Salesforce validator. The audience mismatch indicated that the assertion audience did not align with the service provider configuration; the Okta custom domain setting was corrected before retesting.
 
 ![saml assertion audience mismatch](Okta-Entra-Sanitized-Evidence/screenshots/03-salesforce-saml/23-13-saml-assertion-audience-mismatch.png)
 
-**8. Successful salesforce saml login**
+**8. Successful Salesforce SAML login**
 
 Retested Salesforce SSO after correcting the audience configuration. The successful login establishes that the federation trust worked for an authorized pilot identity.
 
@@ -257,43 +274,43 @@ Registered the target OIDC integration with a single-page application callback m
 
 #### Evidence in implementation order
 
-**1. Migration target entra group inventory**
+**1. Migration target Entra group inventory**
 
 Reviewed the destination directory group inventory to establish the access model before recreating the Employee Portal integration.
 
 ![migration target entra group inventory](Okta-Entra-Sanitized-Evidence/screenshots/04-entra-migration/08-migration-target-entra-group-inventory.png)
 
-**2. Migration entra security groups**
+**2. Migration Entra security groups**
 
 Prepared Entra security groups to represent the intended access population. Group-based entitlement provides a consistent control across the source and destination environments.
 
 ![migration entra security groups](Okta-Entra-Sanitized-Evidence/screenshots/04-entra-migration/39-migration-entra-security-groups.png)
 
-**3. Migration entra oidc app registration**
+**3. Migration Entra OIDC app registration**
 
 Registered the destination OIDC client in Entra ID using the test client's callback configuration. This recreates the integration rather than migrating an existing production application or its tokens.
 
 ![migration entra oidc app registration](Okta-Entra-Sanitized-Evidence/screenshots/04-entra-migration/36-migration-entra-oidc-app-registration.png)
 
-**4. Migration entra application access properties**
+**4. Migration Entra application access properties**
 
 Reviewed enterprise application properties, including the assignment requirement. This control restricts access to entitled identities independently of OAuth permission consent.
 
 ![migration entra application access properties](Okta-Entra-Sanitized-Evidence/screenshots/04-entra-migration/35-migration-entra-application-access-properties.png)
 
-**5. Migration entra pilot group members**
+**5. Migration Entra pilot group members**
 
 Verified the intended pilot group membership before assigning the group to the enterprise application. This reduces the risk of unintentionally granting access to a non-pilot identity.
 
 ![migration entra pilot group members](Okta-Entra-Sanitized-Evidence/screenshots/04-entra-migration/38-migration-entra-pilot-group-members.png)
 
-**6. Migration entra pilot group assignment**
+**6. Migration Entra pilot group assignment**
 
 Assigned the pilot group to the destination enterprise application. This maps the intended source access population to the Entra integration.
 
 ![migration entra pilot group assignment](Okta-Entra-Sanitized-Evidence/screenshots/04-entra-migration/37-migration-entra-pilot-group-assignment.png)
 
-**7. Migration entra admin consent required**
+**7. Migration Entra admin consent required**
 
 Encountered an administrator approval requirement during authorization testing. This identified a consent dependency distinct from the application assignment control.
 
@@ -324,7 +341,7 @@ The validation matrix deliberately included both authorized and unauthorized ide
 
 #### Evidence in implementation order
 
-**1. Entra oidc authentication success**
+**1. Entra OIDC authentication success**
 
 Completed a positive authorization test against the Entra OIDC integration. This establishes that the target client can authorize an entitled identity before source retirement.
 
@@ -336,31 +353,31 @@ Reviewed successful Entra authentication details to corroborate the positive cli
 
 ![entra authentication details success](Okta-Entra-Sanitized-Evidence/screenshots/05-entra-validation/27-entra-authentication-details-success.png)
 
-**3. Entra oidc unauthorized access denied**
+**3. Entra OIDC unauthorized access denied**
 
 Tested an unassigned identity against the target integration. The access error demonstrates that migration did not simply open the application to every directory user.
 
 ![entra oidc unauthorized access denied](Okta-Entra-Sanitized-Evidence/screenshots/05-entra-validation/28-entra-oidc-unauthorized-access-denied.png)
 
-**4. Entra sign in failure investigation**
+**4. Entra sign-in failure investigation**
 
 Investigated the failed Entra sign-in to correlate the negative client result with directory-side evidence. This supports troubleshooting and validation of the intended access boundary.
 
 ![entra sign in failure investigation](Okta-Entra-Sanitized-Evidence/screenshots/05-entra-validation/32-entra-sign-in-failure-investigation.png)
 
-**5. Entra pilot sarah oidc success**
+**5. Entra pilot Sarah OIDC success**
 
 Performed a separate positive OIDC test with Sarah, demonstrating that the target integration works for another intended pilot user.
 
 ![entra pilot sarah oidc success](Okta-Entra-Sanitized-Evidence/screenshots/05-entra-validation/29-entra-pilot-sarah-oidc-success.png)
 
-**6. Entra pilot sarah sign in success**
+**6. Entra pilot Sarah sign-in success**
 
 Reviewed Sarah's successful Entra sign-in record to corroborate the client-side authorization result.
 
 ![entra pilot sarah sign in success](Okta-Entra-Sanitized-Evidence/screenshots/05-entra-validation/30-entra-pilot-sarah-sign-in-success.png)
 
-**7. Entra pilot sarah authentication details**
+**7. Entra pilot Sarah authentication details**
 
 Examined Sarah's authentication details to provide additional evidence of the successful pilot test before retiring the source integration.
 
@@ -388,7 +405,7 @@ The cutover decision depended on successful target pilot tests and negative acce
 
 #### Evidence in implementation order
 
-**1. Okta pre cutover group assignment**
+**1. Okta pre-cutover group assignment**
 
 Reviewed the original Okta application assignments before cutover. This records the source access population while the legacy integration is still available.
 
@@ -406,19 +423,19 @@ Verified the legacy application was marked inactive after deactivation. This is 
 
 ![legacy app inactive](Okta-Entra-Sanitized-Evidence/screenshots/06-cutover/04-legacy-app-inactive.png)
 
-**4. Oidc placeholder configuration**
+**4. OIDC placeholder configuration**
 
 Reviewed the legacy OIDC request configuration during post-cutover testing. A placeholder hostname was identified as a separate test configuration issue.
 
 ![oidc placeholder configuration](Okta-Entra-Sanitized-Evidence/screenshots/06-cutover/01-oidc-placeholder-configuration.png)
 
-**5. Placeholder dns error**
+**5. Placeholder DNS error**
 
 Observed a DNS error caused by the placeholder hostname. Correcting the hostname was necessary before interpreting the legacy authorization response.
 
 ![placeholder dns error](Okta-Entra-Sanitized-Evidence/screenshots/06-cutover/02-placeholder-dns-error.png)
 
-**6. Legacy oidc http 400**
+**6. Legacy OIDC HTTP 400**
 
 Retried the legacy authorization request and observed HTTP 400. The response is recorded as observed evidence; its precise cause was not independently established.
 
